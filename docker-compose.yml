@@ -1,0 +1,89 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: alphapulse
+      POSTGRES_PASSWORD: alphapulse
+      POSTGRES_DB: alphapulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alphapulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: alphapulse serve --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: postgresql+psycopg://alphapulse:alphapulse@db:5432/alphapulse
+      REDIS_URL: redis://redis:6379/0
+      REDDIT_BACKEND: ${REDDIT_BACKEND:-mock}
+      LLM_BACKEND: ${LLM_BACKEND:-mock}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: alphapulse dashboard --port 8501
+    environment:
+      DATABASE_URL: postgresql+psycopg://alphapulse:alphapulse@db:5432/alphapulse
+      REDDIT_BACKEND: ${REDDIT_BACKEND:-mock}
+      LLM_BACKEND: ${LLM_BACKEND:-mock}
+    ports:
+      - "8501:8501"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: alphapulse worker
+    environment: &async_env
+      DATABASE_URL: postgresql+psycopg://alphapulse:alphapulse@db:5432/alphapulse
+      REDIS_URL: redis://redis:6379/0
+      CELERY_EAGER: "false"
+      REDDIT_BACKEND: ${REDDIT_BACKEND:-mock}
+      LLM_BACKEND: ${LLM_BACKEND:-mock}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: alphapulse beat
+    environment: *async_env
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
