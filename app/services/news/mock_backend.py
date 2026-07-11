@@ -27,8 +27,7 @@ _CURATED_LEAN: dict[str, Stance] = {
     "LMT": Stance.BULLISH,
     "RTX": Stance.BULLISH,
     "SMCI": Stance.BULLISH,
-    "BTC": Stance.BULLISH,
-    "ETH": Stance.BULLISH,
+    "AMD": Stance.BULLISH,
     "PLTR": Stance.BULLISH,
     "AAPL": Stance.BEARISH,
 }

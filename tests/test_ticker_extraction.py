@@ -12,8 +12,16 @@ def test_extracts_cashtags():
 
 
 def test_extracts_known_bare_symbols():
-    found = extract_tickers("NVDA and MSTR look strong, also BTC")
-    assert {"NVDA", "MSTR", "BTC"} <= found
+    found = extract_tickers("NVDA and MSTR look strong")
+    assert {"NVDA", "MSTR"} <= found
+
+
+def test_crypto_is_excluded_equities_only():
+    # Equities-only system: crypto is never a ticker, even as a cashtag.
+    found = extract_tickers("NVDA looks strong, also BTC and $ETH")
+    assert "NVDA" in found
+    assert "BTC" not in found
+    assert "ETH" not in found
 
 
 def test_ignores_common_words_and_slang():
@@ -31,7 +39,6 @@ def test_unknown_bare_symbol_not_extracted():
 
 
 def test_classify_symbol():
-    assert classify_symbol("BTC") == AssetType.CRYPTO
     assert classify_symbol("SPY") == AssetType.ETF
     assert classify_symbol("NVDA") == AssetType.EQUITY
 

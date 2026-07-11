@@ -52,9 +52,9 @@ def test_llm_meme_gets_low_quality():
 
 
 def test_llm_output_is_deterministic():
-    post = _post("MSTR bitcoin treasury", "MSTR is a leveraged BTC bet, reflexive upside.")
-    a = MockLLMBackend().analyze_post(post, ["MSTR", "BTC"])
-    b = MockLLMBackend().analyze_post(post, ["MSTR", "BTC"])
+    post = _post("MSTR software thesis", "MSTR is compounding, reflexive upside.")
+    a = MockLLMBackend().analyze_post(post, ["MSTR"])
+    b = MockLLMBackend().analyze_post(post, ["MSTR"])
     assert a.model_dump() == b.model_dump()
 
 

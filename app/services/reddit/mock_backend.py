@@ -71,10 +71,10 @@ _TEMPLATES: list[tuple[str, str]] = [
         "resistance with a stop below the base.",
     ),
     (
-        "ETH staking yield vs BTC as a treasury asset",
-        "Thinking about ETH vs BTC for a long term hold. ETH gives you staking yield "
-        "and real usage, BTC is the pristine collateral narrative. Diversifying across "
-        "both. Curious what SecurityAnalysis folks think about the cash flows.",
+        "AMD is closing the gap on NVDA in AI accelerators",
+        "AMD's MI300 ramp is real and the software stack is finally maturing. Data "
+        "center GPU revenue is inflecting and gross margins are expanding. Cheaper than "
+        "NVDA on forward earnings. Risk is execution and CUDA lock-in. Starter position.",
     ),
 ]
 

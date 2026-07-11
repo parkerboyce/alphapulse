@@ -51,10 +51,10 @@ class Settings(BaseSettings):
     reddit_client_id: str = ""
     reddit_client_secret: str = ""
     reddit_user_agent: str = "alphapulse/0.1"
+    # Equities-only universe: stock-focused subreddits (no crypto/ETF feeds).
     reddit_subreddits: str = (
         "stocks,investing,wallstreetbets,options,valueinvesting,"
-        "StockMarket,SecurityAnalysis,dividends,ETFs,"
-        "CryptoCurrency,Bitcoin,Ethereum,CryptoMarkets"
+        "StockMarket,SecurityAnalysis,dividends"
     )
 
     # --- LLM ---

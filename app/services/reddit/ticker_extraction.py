@@ -72,7 +72,10 @@ KNOWN_EQUITIES: set[str] = {
     "CRWD",
     "PANW",
 }
-KNOWN_CRYPTO: set[str] = {
+
+# AlphaPulse is an EQUITIES-ONLY system. Crypto symbols are never treated as
+# tickers — this blocklist excludes them even when written as a cashtag ($BTC).
+CRYPTO_BLOCKLIST: set[str] = {
     "BTC",
     "ETH",
     "SOL",
@@ -89,6 +92,8 @@ KNOWN_CRYPTO: set[str] = {
     "ATOM",
     "USDT",
     "USDC",
+    "BNB",
+    "TRX",
 }
 
 # Uppercase tokens that look like tickers but almost never are.
@@ -194,32 +199,32 @@ _BARE = re.compile(r"\b([A-Z]{1,5})\b")
 
 
 def classify_symbol(symbol: str) -> AssetType:
-    """Best-effort asset-type tag for a symbol."""
+    """Best-effort asset-type tag for a symbol (equities-only universe)."""
     s = symbol.upper()
-    if s in KNOWN_CRYPTO:
-        return AssetType.CRYPTO
     if s in {"SPY", "QQQ", "IWM", "DIA", "VTI"}:
         return AssetType.ETF
     return AssetType.EQUITY
 
 
 def extract_tickers(text: str) -> set[str]:
-    """Return the set of uppercase symbols referenced in ``text``."""
+    """Return the set of uppercase EQUITY symbols referenced in ``text``.
+
+    Crypto symbols are excluded (equities-only system), even as cashtags.
+    """
     if not text:
         return set()
 
     found: set[str] = set()
 
-    # 1) Cashtags: always trusted.
+    # 1) Cashtags: trusted, but crypto is filtered out below.
     for m in _CASHTAG.finditer(text):
         found.add(m.group(1).upper())
 
-    # 2) Bare uppercase tokens: only known symbols (avoids false positives on
-    #    ALL-CAPS words). The LLM pass handles the long tail.
-    known = KNOWN_EQUITIES | KNOWN_CRYPTO
+    # 2) Bare uppercase tokens: only known equity symbols (avoids false positives
+    #    on ALL-CAPS words). The LLM pass handles the long tail.
     for m in _BARE.finditer(text):
         tok = m.group(1)
-        if tok in known and tok not in _STOPWORDS:
+        if tok in KNOWN_EQUITIES and tok not in _STOPWORDS:
             found.add(tok)
 
-    return {t for t in found if t not in _STOPWORDS}
+    return {t for t in found if t not in _STOPWORDS and t not in CRYPTO_BLOCKLIST}

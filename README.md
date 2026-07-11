@@ -6,11 +6,15 @@ AlphaPulse mines investor discussion (Reddit as *Bloomberg-style alternative
 data*), runs each post through an LLM analyst, scores ticker-level opportunities
 with an explainable model, and surfaces them in an API and dashboard. Reddit is
 **never** a sole signal — it is one noisy input blended with LLM quality, author
-credibility, engagement, and mention velocity, with market data, news
-corroboration, and ML arriving in later phases.
+credibility, engagement, mention velocity, market technicals + fundamentals,
+news corroboration, and ML return forecasts.
+
+> **Scope: US stock equities only.** Crypto is excluded end-to-end (subreddits,
+> ticker extraction, and opportunities); index ETFs are used only as the backtest
+> benchmark, never surfaced as tradable ideas.
 
 > ⚠️ Research tooling, not investment advice. Live trading is gated behind
-> explicit confirmation and is not part of Phase 1.
+> explicit confirmation.
 
 ---
 

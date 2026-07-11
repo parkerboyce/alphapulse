@@ -31,7 +31,7 @@ from app.models import (
     RedditComment,
     RedditPost,
 )
-from app.models.enums import MentionSource, RunStatus, Stance
+from app.models.enums import AssetType, MentionSource, RunStatus, Stance
 from app.pipelines.clustering import (
     cluster_posts,
     count_duplicate_clusters,
@@ -50,6 +50,7 @@ from app.services.news import corroborate, get_news_backend
 from app.services.news.schemas import NewsArticle as NewsArticleDTO
 from app.services.reddit import (
     classify_content,
+    classify_symbol,
     extract_tickers,
     get_reddit_backend,
     is_spam,
@@ -188,7 +189,12 @@ def run_pipeline(
             )
 
             # Persist mentions (regex + LLM-surfaced) and accumulate signals.
-            all_tickers = set(result.tickers) | regex_tickers
+            # Equities-only: ignore ETFs and any non-equity symbols.
+            all_tickers = {
+                s
+                for s in (set(result.tickers) | regex_tickers)
+                if classify_symbol(s) == AssetType.EQUITY
+            }
             for symbol in all_tickers:
                 ticker = get_or_create_ticker(session, symbol)
                 ticker_ids[symbol] = ticker.id
